@@ -2,7 +2,10 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { rmSync } from 'node:fs'
 import path from 'node:path'
-import { type Plugin, defineConfig } from 'vite'
+import { type Plugin, defineConfig, loadEnv } from 'vite'
+
+import { mcpText } from './src/components/mcp/connect.ts'
+import { createApiUrl } from './src/trpc/config.ts'
 
 // `public/messages.json` is real people's messages that the owner drops in to try the Unibox. It is served by the dev server and must
 // never reach a build, whose files anyone who opens the site can read.
@@ -19,9 +22,33 @@ const withoutMessagesFile = (): Plugin => {
    }
 }
 
+// /mcp.txt, the plain-text instructions for an agent, is written from the same text as the /mcp page with the API
+// address of this build, so it is a built file and not a copy kept in `public/`.
+const mcpTextFile = (apiUrl: string): Plugin => ({
+   name: 'mcp-text-file',
+   configureServer: server => {
+      server.middlewares.use('/mcp.txt', (_request, response) => {
+         response.setHeader('Content-Type', 'text/plain; charset=utf-8')
+         response.end(mcpText(apiUrl))
+      })
+   },
+   generateBundle() {
+      this.emitFile({
+         type: 'asset',
+         fileName: 'mcp.txt',
+         source: mcpText(apiUrl),
+      })
+   },
+})
+
 // https://vite.dev/config/
-export default defineConfig({
-   plugins: [react(), tailwindcss(), withoutMessagesFile()],
+export default defineConfig(({ mode }) => ({
+   plugins: [
+      react(),
+      tailwindcss(),
+      withoutMessagesFile(),
+      mcpTextFile(createApiUrl(loadEnv(mode, import.meta.dirname, 'VITE_'))),
+   ],
    resolve: {
       alias: {
          '@': path.resolve(import.meta.dirname, 'src'),
@@ -50,4 +77,4 @@ export default defineConfig({
          },
       },
    },
-})
+}))

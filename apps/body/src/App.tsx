@@ -12,6 +12,7 @@ import { HealthStatus } from './pages/HealthStatus'
 import { Icps } from './pages/Icps'
 import { Jobs } from './pages/Jobs'
 import { Login } from './pages/Login'
+import { Mcp } from './pages/Mcp'
 import { Posting } from './pages/Posting'
 import { Posts } from './pages/Posts'
 import { Profile } from './pages/Profile'
@@ -162,6 +163,7 @@ const App = () => (
                </Suspense>
             }
          />
+         <Route path="/mcp" element={<Mcp />} />
          <Route path="/profile" element={<Profile />} />
       </Route>
    </Routes>

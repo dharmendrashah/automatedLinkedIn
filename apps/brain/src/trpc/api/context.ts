@@ -5,7 +5,8 @@ import { AuthService } from 'auth'
 
 import { API_KEY_PREFIX, ApiKeyService, UserService } from 'database'
 
-export const createContext = async ({ req, res }: CreateExpressContextOptions) => {
+// Only the request and the response are read, so the MCP endpoint can build a context without tRPC's request info.
+export const createContext = async ({ req, res }: Pick<CreateExpressContextOptions, 'req' | 'res'>) => {
    // Request loses its http members through the stub `express-serve-static-core` package, so type the headers by hand.
    const { authorization } = (req as unknown as { headers: IncomingHttpHeaders }).headers
 

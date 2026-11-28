@@ -14,7 +14,7 @@ const FILE_PATH = 'dist/openapi.json'
 
 let cached: ReturnType<typeof generateOpenApiDocument> | null = null
 
-const documentOf = () => {
+export const documentOf = () => {
    if (cached) {
       return cached
    }

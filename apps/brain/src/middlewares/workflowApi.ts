@@ -5,6 +5,8 @@ import { API_LIMITS, ConflictError, WorkflowTriggerService, readGraph } from 'da
 
 import { apiBodySchema } from '@automatedLinkedIn/contracts'
 
+import { readJsonBody } from './readBody'
+
 // The address another system calls to start a workflow (.plan/gtm-phase-3-blocks-triggers.md):
 // POST /api/workflows/:id/run with "Authorization: Bearer <token>". An optional "Idempotency-Key" still makes a
 // repeated call answer with the run it started. The fields a call may carry come from the blocks that describe them.
@@ -13,33 +15,6 @@ const bodySchema = apiBodySchema(API_LIMITS.items)
 
 const KEY = /^[\w-]{1,100}$/
 const MAX_BODY = 64 * 1024
-
-// Read by hand: the body parser's types do not match Express 5's handler types here. An empty body is {}: a workflow
-// that finds its own input needs nothing. Undefined when too big or not JSON.
-const readBody = async (stream: AsyncIterable<unknown>) => {
-   const chunks: Buffer[] = []
-   let size = 0
-
-   for await (const chunk of stream) {
-      if (!Buffer.isBuffer(chunk) || (size += chunk.length) > MAX_BODY) {
-         return undefined
-      }
-
-      chunks.push(chunk)
-   }
-
-   if (size === 0) {
-      return {}
-   }
-
-   try {
-      const parsed: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'))
-
-      return parsed
-   } catch {
-      return undefined
-   }
-}
 
 export class WorkflowApi {
    public static config(app: Application) {
@@ -55,7 +30,9 @@ export class WorkflowApi {
             return response.status(409).json({ error: 'This workflow is switched off or not started by API.' })
          }
 
-         const body = bodySchema.safeParse(request instanceof Readable ? await readBody(request) : undefined)
+         const body = bodySchema.safeParse(
+            request instanceof Readable ? await readJsonBody(request, MAX_BODY) : undefined
+         )
          const key = request.get('idempotency-key') ?? null
 
          if (!body.success || (key !== null && !KEY.test(key))) {

@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
    configWorkflowApi: vi.fn(),
    configOpenApiDocs: vi.fn(),
    configCdn: vi.fn(),
+   configMcp: vi.fn(),
    env: { CORS_ORIGINS: ' http://localhost:3000 ,http://localhost:5173,, ' },
 }))
 
@@ -24,6 +25,8 @@ vi.mock('./health', () => ({ Health: { config: mocks.configHealth } }))
 vi.mock('./workflowApi', () => ({ WorkflowApi: { config: mocks.configWorkflowApi } }))
 
 vi.mock('./openApiDocs', () => ({ OpenApiDocs: { config: mocks.configOpenApiDocs } }))
+
+vi.mock('./mcp', () => ({ McpEndpoint: { config: mocks.configMcp } }))
 
 vi.mock('./cdn', () => ({ Cdn: { config: mocks.configCdn } }))
 
