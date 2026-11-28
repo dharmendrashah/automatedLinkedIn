@@ -11,6 +11,7 @@ import { initializeTrpc } from 'trpc/api/router'
 import { Cdn } from './cdn'
 import { inCorrelation } from './correlation'
 import { Health } from './health'
+import { McpEndpoint } from './mcp'
 import { OpenApiDocs } from './openApiDocs'
 import { WorkflowApi } from './workflowApi'
 
@@ -42,6 +43,8 @@ export class Middlewares {
       WorkflowApi.config(app)
 
       OpenApiDocs.config(app)
+
+      McpEndpoint.config(app)
 
       Cdn.config(app)
 

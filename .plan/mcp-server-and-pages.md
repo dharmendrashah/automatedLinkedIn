@@ -1,6 +1,6 @@
 # MCP server, /mcp page and mcp.txt
 
-- Status: locked
+- Status: done
 - Created: 2026-11-29
 - Locked by user: yes, 2026-11-29
 
@@ -40,16 +40,16 @@ Open questions (must be empty before locking):
 
 ## Approach
 
-- [ ] Add `@modelcontextprotocol/sdk` to brain `dependencies` (runtime import, so not a dev dependency).
-- [ ] Test first: `trpc-openapi` procedure list (query vs mutation, merged input, subscriptions skipped).
-- [ ] Export the procedure list from `packages/trpc-openapi`.
-- [ ] Test first: brain `mcp` middleware (no key is 401, `tools/list` returns tools with the resolver comment, `tools/call` runs the caller and returns JSON, a thrown `TRPCError` becomes an MCP error result, bad JSON-RPC is rejected).
-- [ ] `apps/brain/src/middlewares/mcp.ts` (static class `McpServer.config(app)`), registered in `middlewares/index.ts`. Cap the body size like `workflowApi.ts`. Express 5: no bare `*` routes.
-- [ ] Add `/mcp` to the sidebar (`nav-groups.ts`), the page title table (`page-title.ts`), and the routes in `App.tsx`, with its tests.
-- [ ] `apps/body/src/pages/Mcp.tsx` and its snippets as pure helpers with unit tests. Full-width page root `grid w-full gap-4 px-4 lg:px-6`, no `max-w-*`, no `mx-auto`.
-- [ ] `apps/body/public/mcp.txt`, the Vite plugin for the API address, the nginx location, and a unit test for the plugin.
-- [ ] Run it for real: start brain, create a key, call `initialize`, `tools/list` and a read tool with `curl` and with a real MCP client, then open `/mcp` and `/mcp.txt` in the built body.
-- [ ] `MEMORY.md` and `.github/copilot-instructions.md`.
+- [x] Add `@modelcontextprotocol/sdk` to brain `dependencies` (runtime import, so not a dev dependency).
+- [x] Test first: `trpc-openapi` procedure list (query vs mutation, merged input, subscriptions skipped).
+- [x] Export the procedure list from `packages/trpc-openapi`.
+- [x] Test first: brain `mcp` middleware (no key is 401, `tools/list` returns tools with the resolver comment, `tools/call` runs the caller and returns JSON, a thrown `TRPCError` becomes an MCP error result, bad JSON-RPC is rejected).
+- [x] `apps/brain/src/middlewares/mcp.ts` (static class `McpServer.config(app)`), registered in `middlewares/index.ts`. Cap the body size like `workflowApi.ts`. Express 5: no bare `*` routes.
+- [x] Add `/mcp` to the sidebar (`nav-groups.ts`), the page title table (`page-title.ts`), and the routes in `App.tsx`, with its tests.
+- [x] `apps/body/src/pages/Mcp.tsx` and its snippets as pure helpers with unit tests. Full-width page root `grid w-full gap-4 px-4 lg:px-6`, no `max-w-*`, no `mx-auto`.
+- [x] `apps/body/public/mcp.txt`, the Vite plugin for the API address, the nginx location, and a unit test for the plugin.
+- [x] Run it for real: start brain, create a key, call `initialize`, `tools/list` and a read tool with `curl` and with a real MCP client, then open `/mcp` and `/mcp.txt` in the built body.
+- [x] `MEMORY.md` and `.github/copilot-instructions.md`.
 
 ## Edge cases and risks
 
@@ -75,4 +75,13 @@ Open questions (must be empty before locking):
 
 ## Outcome
 
-Filled in when done.
+Shipped: `POST /api/mcp` (260 tools), the `/mcp` page in the Settings group, and `/mcp.txt`. Verified with curl and the SDK's client against a running brain (initialize, tools/list, a read call, a bad argument, an unknown tool, a bad key, a revoke through MCP), the built `mcp.txt` through the real nginx config (`text/plain`, `/mcp` still the app), and the full gate (`pnpm lint`, `ts:check`, `test:unit:run`, `build`). The page was rendered with Vite SSR, not seen in a browser behind sign-in.
+
+Deviations from the plan:
+
+- Tools come from the generated `dist/openapi.json` (the Swagger document), not a new `trpc-openapi` export: the document already holds each operation's summary and input schema, and the compiled image has no `src/` for the resolver comments. `packages/trpc-openapi` is unchanged.
+- `/mcp.txt` is built from `components/mcp/connect.ts` by a Vite plugin, not a file in `public/`, so the page and the text cannot differ. It tells the agent to call `tools/list` instead of listing 260 tools that would drift.
+- No unit test for the Vite plugin (thin glue, checked by the build and nginx run) and none for the page render (body tests have no `@` alias and no DOM); the text it prints is unit tested.
+- `createContext` now takes only `{ req, res }`, and the body reader moved to `middlewares/readBody.ts`, shared with the workflow API.
+
+Follow-ups: `tools/list` is about 160 KB, heavy for an agent's context (a tool filter or groups would help); a read-only key; OAuth for MCP clients; CORS headers for browser MCP clients.

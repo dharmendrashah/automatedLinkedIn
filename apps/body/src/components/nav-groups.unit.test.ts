@@ -22,6 +22,12 @@ describe('groupsFor', () => {
       }
    })
 
+   it('puts the MCP page in Settings, with Profile', () => {
+      const settings = groupsFor({ admin: false }).find(group => group.items.some(item => item.to === '/profile'))
+
+      expect(settings?.items.map(item => item.to)).toContain('/mcp')
+   })
+
    it('puts the approvals count on To approve and nowhere else', () => {
       const items = groupsFor({ admin: false, waiting: 3 }).flatMap(group => group.items)
 

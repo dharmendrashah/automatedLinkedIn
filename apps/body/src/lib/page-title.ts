@@ -29,6 +29,7 @@ const ROUTES: Array<[RegExp, string]> = [
    [/^\/proxies$/, 'Proxies'],
    [/^\/sessions$/, 'Sessions'],
    [/^\/healthstatus$/, 'Service status'],
+   [/^\/mcp$/, 'MCP'],
    [/^\/jobs$/, 'Cron monitor'],
    [/^\/approve$/, 'To approve'],
    [/^\/campaigns$/, 'Campaigns'],

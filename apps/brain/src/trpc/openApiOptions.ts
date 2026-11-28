@@ -50,13 +50,16 @@ const WORKFLOW_RUN_PATH = {
    },
 }
 
+// Where the tRPC router is mounted; every generated procedure path sits under it.
+export const TRPC_BASE_PATH = '/trpc'
+
 export const openApiOptions = (): GenerateOptions => {
    const { operations, modules } = resolverComments()
 
    return {
       title: 'automatedLinkedIn API',
       version: GIT_SHA,
-      basePath: '/trpc',
+      basePath: TRPC_BASE_PATH,
       extraPaths: { '/api/workflows/{id}/run': WORKFLOW_RUN_PATH },
       operationSummaries: operations,
       moduleDescriptions: modules,
