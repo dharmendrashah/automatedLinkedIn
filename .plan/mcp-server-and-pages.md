@@ -1,8 +1,8 @@
 # MCP server, /mcp page and mcp.txt
 
-- Status: draft
+- Status: locked
 - Created: 2026-11-29
-- Locked by user: no
+- Locked by user: yes, 2026-11-29
 
 ## Goal
 
@@ -16,11 +16,15 @@ Confirmed by the user (2026-11-29):
 - `/mcp` is a page inside the dashboard (sign-in required, sidebar entry).
 - `mcp.txt` is plain text written for agents: MCP URL, auth header, setup snippets, how to list tools.
 
+Also confirmed (2026-11-29):
+
+- Every query and mutation becomes a tool, with the permissions the key already has. Queries carry `readOnlyHint`, mutations `destructiveHint`. No read-only mode or per-key opt-in.
+- `/mcp.txt` is public (no secrets, only the URL and instructions).
+- The `/mcp` sidebar entry goes in the group that holds Profile.
+
 Open questions (must be empty before locking):
 
-- Which procedures become tools? Proposal: every query and mutation, with the same permissions the key already has (an `alk_` key already reaches all of them through tRPC), queries marked `readOnlyHint` and mutations `destructiveHint`. Alternative: read-only tools by default and writes behind an opt-in on the key. Which one?
-- Should `/mcp.txt` be public (no sign-in)? Proposal: yes, it holds no secrets, only the URL and instructions, like `/api/docs`.
-- Sidebar group for the `/mcp` entry? Proposal: the group that holds Profile (where API keys are created).
+- None.
 
 ## Scope and non-goals
 
