@@ -3,6 +3,9 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { MAX_RESULT_CHARS, runTool, toolsOf } from './mcpTools'
 
+// errorShape imports `database`, which reads the environment; this test needs only the sentence.
+vi.mock('trpc/errorShape', () => ({ INTERNAL_MESSAGE: 'Something went wrong. Try again in a moment.' }))
+
 const object = {
    type: 'object',
    properties: { id: { type: 'string' } },
@@ -132,6 +135,6 @@ describe('runTool', () => {
       })
 
       expect(result.isError).toBe(true)
-      expect(result.content[0]?.text).not.toContain('10.0.0.1')
+      expect(result.content[0]?.text).toBe('Something went wrong. Try again in a moment.')
    })
 })
